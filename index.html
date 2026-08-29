@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>FraudShield | Credit Card Fraud Analytics</title>
+
+    <link rel="stylesheet"
+          href="../static/style.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- SheetJS - Excel Reader -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-logo">
+                FS
+            </div>
+
+            <div>
+                <h2>FraudShield</h2>
+                <span>Analytics</span>
+            </div>
+
+        </div>
+
+
+        <nav class="navigation">
+
+            <button class="nav-item active"
+                    data-section="dashboard">
+
+                <span>▣</span>
+                Dashboard
+
+            </button>
+
+            <button class="nav-item"
+                    data-section="analytics">
+
+                <span>◇</span>
+                Analytics
+
+            </button>
+
+            <button class="nav-item"
+                    data-section="transactions">
+
+                <span>▤</span>
+                Transactions
+
+            </button>
+
+        </nav>
+
+
+        <div class="sidebar-bottom">
+
+            <div>Credit Card Security</div>
+            <small>Rule-based data analytics</small>
+            <small>No Machine Learning</small>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ================= MAIN ================= -->
+
+    <main class="main">
+
+        <!-- HEADER -->
+
+        <header class="topbar">
+
+            <div>
+
+                <p class="eyebrow">
+                    CREDIT CARD SECURITY
+                </p>
+
+                <h1>
+                    Fraud Analytics Dashboard
+                </h1>
+
+                <p class="subtitle">
+                    Analyze transaction patterns and identify
+                    suspicious activity using data analytics.
+                </p>
+
+            </div>
+
+        </header>
+
+
+        <!-- ================= EXCEL SECTION ================= -->
+
+        <section class="excel-card">
+
+            <div class="excel-info">
+
+                <div class="excel-icon">
+                    📁
+                </div>
+
+                <div>
+
+                    <h3>Excel Data</h3>
+
+                    <p id="fileName">
+                        No Excel file selected
+                    </p>
+
+                    <span id="columnInfo">
+                        Waiting for Excel file
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="excel-controls">
+
+                <label class="upload-button">
+
+                    Choose Excel File
+
+                    <input
+                        type="file"
+                        id="excelFile"
+                        accept=".xlsx,.xls,.csv"
+                        hidden
+                    >
+
+                </label>
+
+
+                <select id="sheetSelector"
+                        class="sheet-selector"
+                        disabled>
+
+                    <option>
+                        Select Sheet
+                    </option>
+
+                </select>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= FILTERS ================= -->
+
+        <section class="panel">
+
+            <div class="panel-header">
+
+                <div>
+
+                    <h2>
+                        Filters
+                    </h2>
+
+                    <p>
+                        Filter your transaction data
+                    </p>
+
+                </div>
+
+                <button id="resetFilters"
+                        class="secondary-button">
+
+                    Reset Filters
+
+                </button>
+
+            </div>
+
+
+            <div id="filters"
+                 class="filters">
+
+                <!-- Javascript creates filters -->
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= KPI CARDS ================= -->
+
+        <section class="kpi-grid">
+
+            <div class="kpi-card">
+
+                <span>Total Transactions</span>
+
+                <strong id="totalTransactions">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="kpi-card fraud-card">
+
+                <span>Fraud Transactions</span>
+
+                <strong id="fraudTransactions">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="kpi-card success-card">
+
+                <span>Legitimate Transactions</span>
+
+                <strong id="legitimateTransactions">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="kpi-card">
+
+                <span>Fraud Rate</span>
+
+                <strong id="fraudRate">
+                    0%
+                </strong>
+
+            </div>
+
+
+            <div class="kpi-card">
+
+                <span>Total Amount</span>
+
+                <strong id="totalAmount">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div class="kpi-card">
+
+                <span>Average Risk</span>
+
+                <strong id="averageRisk">
+                    N/A
+                </strong>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= CHARTS ================= -->
+
+        <section class="charts-grid">
+
+
+            <!-- FRAUD VS LEGITIMATE -->
+
+            <div class="chart-card">
+
+                <div class="chart-header">
+
+                    <div>
+
+                        <h2>
+                            Fraud vs Legitimate
+                        </h2>
+
+                        <p>
+                            Transaction composition
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="chart-container">
+
+                    <canvas id="fraudChart"></canvas>
+
+                    <div id="fraudEmpty"
+                         class="chart-empty">
+
+                        Upload an Excel file to display data.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- FRAUD TREND -->
+
+            <div class="chart-card">
+
+                <div class="chart-header">
+
+                    <div>
+
+                        <h2>
+                            Fraud Trend
+                        </h2>
+
+                        <p>
+                            Fraud transactions over time
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="chart-container">
+
+                    <canvas id="trendChart"></canvas>
+
+                    <div id="trendEmpty"
+                         class="chart-empty">
+
+                        Date information not available.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- CATEGORY CHART -->
+
+            <div class="chart-card">
+
+                <div class="chart-header">
+
+                    <div>
+
+                        <h2>
+                            Fraud by Category
+                        </h2>
+
+                        <p>
+                            Category-wise fraud analysis
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="chart-container">
+
+                    <canvas id="categoryChart"></canvas>
+
+                    <div id="categoryEmpty"
+                         class="chart-empty">
+
+                        Category information not available.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- RISK CHART -->
+
+            <div class="chart-card">
+
+                <div class="chart-header">
+
+                    <div>
+
+                        <h2>
+                            Risk Level Analysis
+                        </h2>
+
+                        <p>
+                            Distribution of transaction risk
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="chart-container">
+
+                    <canvas id="riskChart"></canvas>
+
+                    <div id="riskEmpty"
+                         class="chart-empty">
+
+                        Risk information not available.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= TRANSACTIONS ================= -->
+
+        <section class="panel transactions-panel">
+
+            <div class="panel-header">
+
+                <div>
+
+                    <h2>
+                        Transaction Details
+                    </h2>
+
+                    <p id="transactionInfo">
+                        Upload an Excel file to view transactions.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="table-controls">
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search transactions..."
+                >
+
+            </div>
+
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead id="tableHead">
+
+                    </thead>
+
+                    <tbody id="tableBody">
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= FOOTER ================= -->
+
+        <footer>
+
+            <p>
+                FraudShield Analytics
+            </p>
+
+            <span>
+                Credit Card Fraud Detection using Data Analytics
+                • No Machine Learning
+            </span>
+
+        </footer>
+
+    </main>
+
+</div>
+
+
+<script src="../static/fraudshield.js"></script>
+
+</body>
+
+</html>
